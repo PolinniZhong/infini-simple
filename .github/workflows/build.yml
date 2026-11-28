@@ -1,0 +1,30 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: swift build (macOS 14)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: 显示工具链
+        run: swift --version && xcodebuild -version | head -2
+      - name: 构建（release）
+        run: swift build -c release --disable-sandbox
+      - name: 产物可执行性自检
+        run: |
+          BIN=$(swift build -c release --disable-sandbox --show-bin-path)/Infini
+          test -x "$BIN" && echo "✓ 产物存在且可执行：$BIN"
+      - name: 打包 .app（验证脚本可用）
+        run: INFINI_SKIP_ICON=1 SWIFT_BUILD_FLAGS=--disable-sandbox bash Scripts/build_app.sh
+      - name: 上传未签名 .app 作为构建产物（不用于分发）
+        uses: actions/upload-artifact@v4
+        with:
+          name: Infini-unsigned-app
+          path: dist/Infini.app
+          if-no-files-found: error
