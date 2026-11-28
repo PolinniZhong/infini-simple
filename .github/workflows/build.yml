@@ -8,8 +8,8 @@ on:
 
 jobs:
   build:
-    name: swift build (macOS 14)
-    runs-on: macos-14
+    name: swift build (macOS latest)
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: 显示工具链
